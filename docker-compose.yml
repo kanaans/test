@@ -1,0 +1,31 @@
+version: "3.9"
+services:
+  api:
+    build: .
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000
+    environment:
+      - APP_STUB_MODE=1
+      - APP_DATABASE_URL=sqlite:////data/app.db
+      - RABBITMQ_URL=amqp://guest:guest@rabbitmq//
+    volumes:
+      - ./data:/data
+    ports:
+      - "8000:8000"
+    depends_on:
+      - rabbitmq
+
+  postprocess:
+    build:
+      context: ./services/postprocess_service
+    environment:
+      - RABBITMQ_URL=amqp://guest:guest@rabbitmq//
+    volumes:
+      - ./data:/data
+    depends_on:
+      - rabbitmq
+
+  rabbitmq:
+    image: rabbitmq:3-management
+    ports:
+      - "5672:5672"
+      - "15672:15672"
